@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -10,13 +10,14 @@ const links = [
   { href: "/journeys", label: "Journeys" },
   { href: "/memories", label: "Memories" },
   { href: "/journal", label: "Journal" },
-  { href: "/map", label: "Map" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function Navigation() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -56,9 +57,26 @@ export function Navigation() {
             );
           })}
           {signedIn ? (
-            <form action="/auth/signout" method="post">
-              <button type="submit" className="text-sm font-medium transition-colors hover:text-[var(--terracotta)]">Sign out</button>
-            </form>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen((value) => !value)}
+                className="grid h-11 w-11 place-items-center rounded-full border border-[var(--ink)]/25 bg-[rgba(255,249,239,.65)] text-[var(--ink)] transition-transform hover:-translate-y-0.5 hover:text-[var(--terracotta)]"
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+              >
+                <UserRound size={18} />
+                <span className="sr-only">Open profile menu</span>
+              </button>
+              {profileOpen && (
+                <div className="paper-card absolute right-0 top-[calc(100%+10px)] w-48 p-2" role="menu">
+                  <Link href="/settings" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm hover:bg-[rgba(69,55,44,.06)]" role="menuitem">Settings</Link>
+                  <form action="/auth/signout" method="post">
+                    <button type="submit" className="block w-full px-3 py-2 text-left text-sm hover:bg-[rgba(69,55,44,.06)] hover:text-[var(--terracotta)]" role="menuitem">Sign out</button>
+                  </form>
+                </div>
+              )}
+            </div>
           ) : (
             <Link href="/login" className="text-sm font-medium transition-colors hover:text-[var(--terracotta)]">Sign in</Link>
           )}
@@ -88,9 +106,12 @@ export function Navigation() {
             </Link>
           ))}
           {signedIn ? (
-            <form action="/auth/signout" method="post">
-              <button type="submit" className="block w-full py-3 text-left font-display text-xl">Sign out</button>
-            </form>
+            <div className="border-t border-[var(--line)] py-2">
+              <Link href="/settings" onClick={() => setOpen(false)} className="block py-2 font-display text-xl">Profile settings</Link>
+              <form action="/auth/signout" method="post">
+                <button type="submit" className="block w-full py-2 text-left font-display text-xl">Sign out</button>
+              </form>
+            </div>
           ) : (
             <Link href="/login" onClick={() => setOpen(false)} className="block border-t border-[var(--line)] py-3 font-display text-xl">Sign in</Link>
           )}

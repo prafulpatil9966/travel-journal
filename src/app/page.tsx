@@ -1,5 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
+import { DynamicHomepage } from "@/components/dynamic-homepage";
+
+/*
 import { ArrowUpRight, CalendarDays, Camera, MapPin, Navigation as Compass } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { Polaroid } from "@/components/scrapbook/polaroid";
@@ -18,7 +19,14 @@ const adventures = [
   { month: "NOV", day: "02", title: "A week in Marrakech", place: "Marrakech, Morocco", color: "#B76E4D" },
 ];
 
+*/
+
 export default function Home() {
+  return <DynamicHomepage />;
+}
+
+/*
+export default function LegacyHome() {
   return (
     <main className="overflow-hidden">
       <section className="relative mx-auto min-h-[690px] max-w-[1200px] px-5 py-12 sm:px-8 sm:py-16 lg:grid lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:py-20">
@@ -144,3 +152,4 @@ export default function Home() {
     </main>
   );
 }
+*/

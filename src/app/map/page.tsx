@@ -1,5 +1,5 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { redirect } from "next/navigation";
 
 export default function MapPage() {
-  return <PlaceholderPage eyebrow="Everywhere I've been" title="Map" description="A visual atlas of journeys past and places still ahead. This view will eventually connect each memory to where it happened." />;
+  redirect("/");
 }
