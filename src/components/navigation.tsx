@@ -10,7 +10,7 @@ const links = [
   { href: "/journeys", label: "Journeys" },
   { href: "/memories", label: "Memories" },
   { href: "/journal", label: "Journal" },
-  { href: "/settings", label: "Settings" },
+  { href: "/itineraries", label: "Itineraries" },
 ];
 
 export function Navigation() {
@@ -70,7 +70,7 @@ export function Navigation() {
               </button>
               {profileOpen && (
                 <div className="paper-card absolute right-0 top-[calc(100%+10px)] w-48 p-2" role="menu">
-                  <Link href="/settings" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm hover:bg-[rgba(69,55,44,.06)]" role="menuitem">Settings</Link>
+                  <Link href="/settings" onClick={() => setProfileOpen(false)} className="block px-3 py-2 text-sm hover:bg-[rgba(69,55,44,.06)]" role="menuitem">Storage settings</Link>
                   <form action="/auth/signout" method="post">
                     <button type="submit" className="block w-full px-3 py-2 text-left text-sm hover:bg-[rgba(69,55,44,.06)] hover:text-[var(--terracotta)]" role="menuitem">Sign out</button>
                   </form>
@@ -107,7 +107,7 @@ export function Navigation() {
           ))}
           {signedIn ? (
             <div className="border-t border-[var(--line)] py-2">
-              <Link href="/settings" onClick={() => setOpen(false)} className="block py-2 font-display text-xl">Profile settings</Link>
+              <Link href="/settings" onClick={() => setOpen(false)} className="block py-2 font-display text-xl">Storage settings</Link>
               <form action="/auth/signout" method="post">
                 <button type="submit" className="block w-full py-2 text-left font-display text-xl">Sign out</button>
               </form>

@@ -18,7 +18,7 @@ export function JourneyDetail({ journeyId }: { journeyId: string }) {
   const [media, setMedia] = useState<Media[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState<"overview" | "timeline">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "timeline">("timeline");
   const [editOpen, setEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ title: "", destination: "", country: "", startDate: "", endDate: "", description: "" });
@@ -163,7 +163,7 @@ export function JourneyDetail({ journeyId }: { journeyId: string }) {
           {journey.description && <p className="mt-4 max-w-2xl leading-7 text-[rgba(69,55,44,.72)]">{journey.description}</p>}
         </div>
       </section>
-      <nav className="mt-8 flex gap-8 border-b border-[var(--line)]" aria-label="Journey views"><button type="button" onClick={() => setActiveTab("overview")} className={`pb-4 text-sm font-semibold ${activeTab === "overview" ? "border-b-2 border-[var(--terracotta)] text-[var(--terracotta)]" : "text-[rgba(69,55,44,.62)]"}`}>Overview</button><button type="button" onClick={() => setActiveTab("timeline")} className={`pb-4 text-sm font-semibold ${activeTab === "timeline" ? "border-b-2 border-[var(--terracotta)] text-[var(--terracotta)]" : "text-[rgba(69,55,44,.62)]"}`}>Timeline</button></nav>
+      <nav className="mt-8 flex gap-8 border-b border-[var(--line)]" aria-label="Journey views"><button type="button" onClick={() => setActiveTab("timeline")} className={`pb-4 text-sm font-semibold ${activeTab === "timeline" ? "border-b-2 border-[var(--terracotta)] text-[var(--terracotta)]" : "text-[rgba(69,55,44,.62)]"}`}>Route timeline</button><button type="button" onClick={() => setActiveTab("overview")} className={`pb-4 text-sm font-semibold ${activeTab === "overview" ? "border-b-2 border-[var(--terracotta)] text-[var(--terracotta)]" : "text-[rgba(69,55,44,.62)]"}`}>Photos & videos</button></nav>
       {activeTab === "timeline" && <div className="mt-8"><JourneyTimeline journeyId={journeyId} journeyTitle={journey.title} /></div>}
       {activeTab === "overview" && <section className="mt-12"><div className="mb-6 border-b border-[var(--line)] pb-5"><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--terracotta)]">Pinned moments</p><h2 className="mt-2 font-display text-4xl font-semibold">Photographs & films</h2></div>{media.length === 0 ? <div className="paper-card p-8 font-hand text-2xl text-[rgba(69,55,44,.68)]">No memories pinned to this journey yet.</div> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{media.map((item) => <figure key={item.id} className="paper-card p-3 pb-12"><div className="relative aspect-[4/3] overflow-hidden">{item.media_type === "photo" && urls[item.id] ? <Image src={urls[item.id]} alt={item.caption || journey.title} fill unoptimized sizes="33vw" className="object-cover" /> : item.media_type === "video" && urls[item.id] ? <video src={urls[item.id]} controls className="h-full w-full object-cover" /> : null}</div>{item.caption && <figcaption className="mt-3 font-hand text-xl">{item.caption}</figcaption>}</figure>)}</div>}</section>}
 

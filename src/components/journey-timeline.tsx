@@ -245,7 +245,10 @@ export function JourneyTimeline({ journeyId, journeyTitle }: { journeyId: string
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><button type="button" onClick={openCreate} className="flex h-11 items-center gap-2 bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--card)]"><Plus size={16} /> Add destination</button><p className="font-hand text-xl text-[var(--terracotta)]">{journeyTitle} · the route scrapbook</p></div>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--terracotta)]">Build {journeyTitle}&apos;s route</p><p className="mt-1 text-sm text-[rgba(69,55,44,.68)]">Add stops in travel order, then attach photos or videos.</p></div>
+        <button type="button" onClick={openCreate} className="flex h-11 items-center justify-center gap-2 bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--card)]"><Plus size={16} /> Add destination</button>
+      </div>
       {error && <p className="mb-5 border-l-2 border-[var(--terracotta)] pl-4 text-sm text-[var(--terracotta)]">{error}</p>}
 
       {destinations.length === 0 ? <section className="timeline-book grid min-h-[520px] place-items-center text-center"><div><p className="font-hand text-3xl text-[var(--terracotta)]">The road is waiting to be drawn.</p><button type="button" onClick={openCreate} className="mt-5 border-b border-[var(--ink)] pb-1 text-sm font-semibold">Add the first destination</button></div></section> : (
