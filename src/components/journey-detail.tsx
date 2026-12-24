@@ -8,6 +8,7 @@ import { ArrowLeft, CalendarDays, MapPin, Pencil, Trash2, X } from "lucide-react
 import { JourneyTimeline } from "@/components/journey-timeline";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateRange } from "@/lib/format-date";
+import { getSignedMediaUrl } from "@/lib/storage-url";
 
 type Journey = { id: string; title: string; description: string | null; destination: string | null; country: string | null; start_date: string | null; end_date: string | null; cover_url: string | null };
 type Media = { id: string; storage_path: string; original_path: string | null; thumbnail_path: string | null; media_type: "photo" | "video"; caption: string | null };
@@ -46,23 +47,7 @@ export function JourneyDetail({ journeyId }: { journeyId: string }) {
           description: nextJourney.description || "",
         });
 
-        if (nextJourney.cover_url) {
-          let path = nextJourney.cover_url;
-          if (/^https?:\/\//i.test(path)) {
-            const marker = "/storage/v1/object/sign/travel-media/";
-            const publicMarker = "/storage/v1/object/public/travel-media/";
-            if (path.includes(marker)) path = path.slice(path.indexOf(marker) + marker.length).split("?")[0];
-            else if (path.includes(publicMarker)) path = path.slice(path.indexOf(publicMarker) + publicMarker.length).split("?")[0];
-            else if (path.includes("/travel-media/")) path = path.slice(path.indexOf("/travel-media/") + "/travel-media/".length).split("?")[0];
-          }
-
-          const { data: cover } = await supabase.storage
-            .from("travel-media")
-            .createSignedUrl(decodeURIComponent(path), 900);
-          setCoverUrl(cover?.signedUrl || "");
-        } else {
-          setCoverUrl("");
-        }
+        setCoverUrl(await getSignedMediaUrl(supabase, nextJourney.cover_url));
       }
       const rows = (mediaRows ?? []) as Media[];
       setMedia(rows);

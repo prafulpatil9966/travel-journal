@@ -44,8 +44,8 @@ export default function LegacyHome() {
             <Link href="/journeys" className="flex h-12 items-center gap-3 bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--card)] transition-transform hover:-translate-y-0.5">
               Open the scrapbook <ArrowUpRight size={16} />
             </Link>
-            <Link href="/journal" className="font-hand text-xl underline decoration-[var(--terracotta)] decoration-1 underline-offset-4">
-              Write a new entry
+            <Link href="/memories" className="font-hand text-xl underline decoration-[var(--terracotta)] decoration-1 underline-offset-4">
+              Add a memory
             </Link>
           </div>
         </Reveal>

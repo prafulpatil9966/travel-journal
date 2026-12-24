@@ -19,7 +19,7 @@ export function Footer() {
         <div className="flex flex-wrap items-center gap-x-7 gap-y-4 text-sm">
           <Link href="/journeys" className="hover:text-[var(--terracotta)]">Journeys</Link>
           <Link href="/memories" className="hover:text-[var(--terracotta)]">Memories</Link>
-          <Link href="/journal" className="hover:text-[var(--terracotta)]">Journal</Link>
+          <Link href="/itineraries" className="hover:text-[var(--terracotta)]">Itineraries</Link>
           <a href="#" aria-label="Photo gallery" className="grid h-9 w-9 place-items-center rounded-full border border-[var(--line)] hover:text-[var(--terracotta)]"><Camera size={15} /></a>
         </div>
 

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 type Journey = { id: string; title: string };
 type DocumentRow = {
   id: string;
-  journey_id: string;
+  journey_id: string | null;
   file_name: string;
   storage_path: string;
   mime_type: string;
@@ -54,6 +54,7 @@ export function ItineraryDocuments() {
   const [editing, setEditing] = useState<DocumentRow | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editNotes, setEditNotes] = useState("");
+  const [editJourney, setEditJourney] = useState("");
   const [error, setError] = useState("");
   const activeRequest = useRef<XMLHttpRequest | null>(null);
 
@@ -85,7 +86,6 @@ export function ItineraryDocuments() {
 
   async function uploadDocument() {
     setError("");
-    if (!uploadJourney) { setError("Select a journey for this itinerary."); return; }
     if (!file) { setError("Choose a PDF or presentation file."); return; }
 
     try {
@@ -96,7 +96,8 @@ export function ItineraryDocuments() {
 
       const documentId = crypto.randomUUID();
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-{2,}/g, "-");
-      const path = `${auth.user.id}/${uploadJourney}/itinerary-documents/${documentId}/${safeName}`;
+      const journeyFolder = uploadJourney || "standalone";
+      const path = `${auth.user.id}/${journeyFolder}/itinerary-documents/${documentId}/${safeName}`;
 
       setUpload({ fileName: file.name, progress: 0, status: "uploading" });
 
@@ -122,7 +123,7 @@ export function ItineraryDocuments() {
       const { error: insertError } = await supabase.from("itinerary_documents").insert({
         id: documentId,
         user_id: auth.user.id,
-        journey_id: uploadJourney,
+        journey_id: uploadJourney || null,
         file_name: file.name,
         storage_path: path,
         mime_type: file.type || "application/octet-stream",
@@ -174,7 +175,12 @@ export function ItineraryDocuments() {
     event.preventDefault();
     if (!editing) return;
     const supabase = createClient();
-    const { error: saveError } = await supabase.from("itinerary_documents").update({ title: editTitle.trim() || editing.file_name, notes: editNotes.trim() || null, updated_at: new Date().toISOString() }).eq("id", editing.id);
+    const { error: saveError } = await supabase.from("itinerary_documents").update({
+      title: editTitle.trim() || editing.file_name,
+      notes: editNotes.trim() || null,
+      journey_id: editJourney || null,
+      updated_at: new Date().toISOString(),
+    }).eq("id", editing.id);
     if (saveError) setError(saveError.message); else { setEditing(null); await load(); }
   }
 
@@ -188,7 +194,7 @@ export function ItineraryDocuments() {
         <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--terracotta)]">Provider document</p>
         <h2 className="mt-2 font-display text-3xl font-semibold">Store an itinerary</h2>
 
-        <label className="mt-6 block text-sm font-medium">Journey<select value={uploadJourney} onChange={(event) => setUploadJourney(event.target.value)} className="mt-2 h-12 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-3"><option value="">Select a journey</option>{journeys.map((journey) => <option key={journey.id} value={journey.id}>{journey.title}</option>)}</select></label>
+        <label className="mt-6 block text-sm font-medium">Journey (optional)<select value={uploadJourney} onChange={(event) => setUploadJourney(event.target.value)} className="mt-2 h-12 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-3"><option value="">Keep standalone</option>{journeys.map((journey) => <option key={journey.id} value={journey.id}>{journey.title}</option>)}</select></label>
 
         <label className="mt-5 grid min-h-36 cursor-pointer place-items-center border border-dashed border-[rgba(69,55,44,.28)] bg-[rgba(255,255,255,.24)] text-center"><input type="file" accept="application/pdf,.pdf,.ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="sr-only" onChange={(event) => setFile(event.target.files?.[0] || null)} /><span><Upload size={22} className="mx-auto mb-3 text-[var(--terracotta)]" /><span className="block text-sm">{file?.name || "Choose PDF, PPT or PPTX"}</span><span className="mt-1 block text-[10px] uppercase tracking-[0.14em] text-[rgba(69,55,44,.55)]">Maximum 50 MB</span></span></label>
 
@@ -210,12 +216,12 @@ export function ItineraryDocuments() {
         {filtered.length === 0 ? <div className="paper-card grid min-h-64 place-items-center text-center"><div><FileText size={24} className="mx-auto mb-3 text-[var(--terracotta)]" /><p className="font-hand text-2xl text-[rgba(69,55,44,.68)]">No itinerary documents yet.</p></div></div> : <div className="grid gap-5 sm:grid-cols-2">{filtered.map((document) => {
           const journey = journeys.find((item) => item.id === document.journey_id);
           const isPdf = document.mime_type === "application/pdf" || document.file_name.toLowerCase().endsWith(".pdf");
-          return <article key={document.id} className="paper-card p-5"><div className="flex items-start justify-between gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center border border-[rgba(183,110,77,.25)] text-[var(--terracotta)]"><FileText size={22} /></div><div className="flex-1"><p className="text-[9px] uppercase tracking-[0.16em] text-[var(--terracotta)]">{journey?.title || "Journey"}</p><h3 className="mt-1 font-display text-2xl font-semibold">{document.title || document.file_name}</h3></div></div>{document.notes && <p className="mt-4 line-clamp-3 text-sm leading-6 text-[rgba(69,55,44,.68)]">{document.notes}</p>}<p className="mt-4 text-[10px] uppercase tracking-[0.12em] text-[rgba(69,55,44,.55)]">{document.file_name} · {formatBytes(document.size_bytes)} · {formatDate(document.created_at)}</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={() => void openDocument(document)} className="flex h-9 items-center gap-2 border border-[var(--line)] px-3 text-xs font-semibold">{isPdf ? <ExternalLink size={13} /> : <Download size={13} />}{isPdf ? "Preview" : "Download"}</button><button type="button" onClick={() => { setEditing(document); setEditTitle(document.title || ""); setEditNotes(document.notes || ""); }} className="grid h-9 w-9 place-items-center border border-[var(--line)]" aria-label="Edit document"><Pencil size={13} /></button><button type="button" onClick={() => void deleteDocument(document)} className="grid h-9 w-9 place-items-center border border-[rgba(183,110,77,.25)] text-[var(--terracotta)]" aria-label="Delete document"><Trash2 size={13} /></button></div></article>; })}</div>}
+          return <article key={document.id} className="paper-card p-5"><div className="flex items-start justify-between gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center border border-[rgba(183,110,77,.25)] text-[var(--terracotta)]"><FileText size={22} /></div><div className="flex-1"><p className="text-[9px] uppercase tracking-[0.16em] text-[var(--terracotta)]">{journey?.title || "Standalone itinerary"}</p><h3 className="mt-1 font-display text-2xl font-semibold">{document.title || document.file_name}</h3></div></div>{document.notes && <p className="mt-4 line-clamp-3 text-sm leading-6 text-[rgba(69,55,44,.68)]">{document.notes}</p>}<p className="mt-4 text-[10px] uppercase tracking-[0.12em] text-[rgba(69,55,44,.55)]">{document.file_name} · {formatBytes(document.size_bytes)} · {formatDate(document.created_at)}</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={() => void openDocument(document)} className="flex h-9 items-center gap-2 border border-[var(--line)] px-3 text-xs font-semibold">{isPdf ? <ExternalLink size={13} /> : <Download size={13} />}{isPdf ? "Preview" : "Download"}</button><button type="button" onClick={() => { setEditing(document); setEditTitle(document.title || ""); setEditNotes(document.notes || ""); setEditJourney(document.journey_id || ""); }} className="grid h-9 w-9 place-items-center border border-[var(--line)]" aria-label="Edit document"><Pencil size={13} /></button><button type="button" onClick={() => void deleteDocument(document)} className="grid h-9 w-9 place-items-center border border-[rgba(183,110,77,.25)] text-[var(--terracotta)]" aria-label="Delete document"><Trash2 size={13} /></button></div></article>; })}</div>}
       </section>
 
       {preview && <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(69,55,44,.72)] p-4 backdrop-blur-sm"><section className="flex h-[88vh] w-full max-w-5xl flex-col bg-[var(--card)]"><div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line)] px-4"><h2 className="font-display text-2xl font-semibold">{preview.title}</h2><button type="button" onClick={() => setPreview(null)} aria-label="Close preview"><X size={18} /></button></div><iframe src={preview.url} title={preview.title} className="min-h-0 flex-1 border-0" /></section></div>}
 
-      {editing && <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(69,55,44,.42)] px-4 backdrop-blur-sm"><section className="paper-card w-full max-w-lg p-6 sm:p-8"><div className="flex items-start justify-between"><h2 className="font-display text-3xl font-semibold">Document details</h2><button type="button" onClick={() => setEditing(null)} aria-label="Close"><X size={18} /></button></div><form onSubmit={saveDetails} className="mt-6 space-y-5"><label className="block text-sm font-medium">Title<input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} className="mt-2 h-12 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-4" /></label><label className="block text-sm font-medium">Notes<textarea rows={4} value={editNotes} onChange={(event) => setEditNotes(event.target.value)} className="mt-2 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-4 py-3" /></label><button type="submit" className="h-12 w-full bg-[var(--ink)] text-sm font-semibold text-[var(--card)]">Save details</button></form></section></div>}
+      {editing && <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(69,55,44,.42)] px-4 backdrop-blur-sm"><section className="paper-card w-full max-w-lg p-6 sm:p-8"><div className="flex items-start justify-between"><h2 className="font-display text-3xl font-semibold">Document details</h2><button type="button" onClick={() => setEditing(null)} aria-label="Close"><X size={18} /></button></div><form onSubmit={saveDetails} className="mt-6 space-y-5"><label className="block text-sm font-medium">Title<input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} className="mt-2 h-12 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-4" /></label><label className="block text-sm font-medium">Attach to journey (optional)<select value={editJourney} onChange={(event) => setEditJourney(event.target.value)} className="mt-2 h-12 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-4"><option value="">Keep standalone</option>{journeys.map((journey) => <option key={journey.id} value={journey.id}>{journey.title}</option>)}</select></label><label className="block text-sm font-medium">Notes<textarea rows={4} value={editNotes} onChange={(event) => setEditNotes(event.target.value)} className="mt-2 w-full border border-[rgba(69,55,44,.18)] bg-[var(--card)] px-4 py-3" /></label><button type="submit" className="h-12 w-full bg-[var(--ink)] text-sm font-semibold text-[var(--card)]">Save details</button></form></section></div>}
     </div>
   );
 }

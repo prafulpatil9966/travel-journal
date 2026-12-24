@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const privateRoutes = ["/journeys", "/memories", "/journal", "/itineraries", "/settings"];
+const privateRoutes = ["/journeys", "/memories", "/itineraries", "/settings"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -63,5 +63,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/journeys/:path*", "/memories/:path*", "/journal/:path*", "/itineraries/:path*", "/settings/:path*", "/login", "/register"],
+  matcher: ["/journeys/:path*", "/memories/:path*", "/itineraries/:path*", "/settings/:path*", "/login", "/register"],
 };

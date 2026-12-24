@@ -95,7 +95,7 @@ export function DynamicHomepage() {
           <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--terracotta)]"><span className="h-px w-10 bg-[var(--terracotta)]" /> {featured?.start_date ? `Volume · ${new Date(`${featured.start_date}T12:00:00`).getFullYear()}` : "Your travel volume"}</p>
           <h1 className="font-display text-[62px] leading-[0.88] font-semibold sm:text-[86px] lg:text-[104px]">Places worth<br />remembering.</h1>
           <p className="mt-7 max-w-[480px] text-base leading-7 text-[rgba(69,55,44,.72)] sm:text-lg">A living scrapbook of distant streets, quiet mornings, train-window views, and the small moments that make a journey yours.</p>
-          <div className="mt-9 flex flex-wrap items-center gap-5"><Link href={signedIn ? "/journeys" : "/login"} className="flex h-12 items-center gap-3 bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--card)]">Open the scrapbook <ArrowUpRight size={16} /></Link><Link href={signedIn ? "/journal" : "/register"} className="font-hand text-xl underline decoration-[var(--terracotta)] underline-offset-4">{signedIn ? "Write a new entry" : "Create a journal"}</Link></div>
+          <div className="mt-9 flex flex-wrap items-center gap-5"><Link href={signedIn ? "/journeys" : "/login"} className="flex h-12 items-center gap-3 bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--card)]">Open the scrapbook <ArrowUpRight size={16} /></Link><Link href={signedIn ? "/memories" : "/register"} className="font-hand text-xl underline decoration-[var(--terracotta)] underline-offset-4">{signedIn ? "Add a memory" : "Create a journal"}</Link></div>
         </Reveal>
 
         <div className="relative mt-16 h-[430px] lg:mt-0 lg:h-[540px]">

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateRange } from "@/lib/format-date";
+import { getSignedMediaUrl } from "@/lib/storage-url";
 
 type Journey = { id: string; title: string; description: string | null; destination: string | null; country: string | null; start_date: string | null; end_date: string | null; cover_url: string | null };
 
@@ -33,19 +34,8 @@ export function JourneyManager() {
     const rows = (data ?? []) as Journey[];
 
     const resolvedCovers = await Promise.all(rows.map(async (journey) => {
-      if (!journey.cover_url) return [journey.id, ""] as const;
-
-      let path = journey.cover_url;
-      if (/^https?:\/\//i.test(path)) {
-        const marker = "/storage/v1/object/sign/travel-media/";
-        const publicMarker = "/storage/v1/object/public/travel-media/";
-        if (path.includes(marker)) path = path.slice(path.indexOf(marker) + marker.length).split("?")[0];
-        else if (path.includes(publicMarker)) path = path.slice(path.indexOf(publicMarker) + publicMarker.length).split("?")[0];
-        else if (path.includes("/travel-media/")) path = path.slice(path.indexOf("/travel-media/") + "/travel-media/".length).split("?")[0];
-      }
-
-      const { data: signed } = await supabase.storage.from("travel-media").createSignedUrl(decodeURIComponent(path), 900);
-      return [journey.id, signed?.signedUrl || ""] as const;
+      const signedUrl = await getSignedMediaUrl(supabase, journey.cover_url);
+      return [journey.id, signedUrl] as const;
     }));
 
     setCoverUrls(Object.fromEntries(resolvedCovers));

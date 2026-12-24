@@ -1,7 +1,7 @@
 create table if not exists public.itinerary_documents (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  journey_id uuid not null references public.journeys(id) on delete cascade,
+  journey_id uuid references public.journeys(id) on delete set null,
   file_name text not null,
   storage_path text not null,
   mime_type text not null,
