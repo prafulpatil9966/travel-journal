@@ -3,6 +3,7 @@ import { Caveat, Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -23,6 +24,19 @@ const caveat = Caveat({
 export const metadata: Metadata = {
   title: "Vintage Travel Journal",
   description: "A personal scrapbook for journeys, memories, and moments abroad.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Travel Journal",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -32,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Navigation />
         {children}
         <Footer />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
