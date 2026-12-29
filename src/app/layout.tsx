@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Caveat, Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { MotionProvider } from "@/components/motion-provider";
+import { OfflineBanner } from "@/components/offline-banner";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -34,19 +36,32 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: "/icon-192.png",
-    apple: "/icon-192.png",
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#F3EBDD",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body className={`${cormorant.variable} ${dmSans.variable} ${caveat.variable}`}>
-        <Navigation />
-        {children}
-        <Footer />
-        <ServiceWorkerRegistration />
+        <MotionProvider>
+          <Navigation />
+          <OfflineBanner />
+          {children}
+          <Footer />
+          <ServiceWorkerRegistration />
+        </MotionProvider>
       </body>
     </html>
   );

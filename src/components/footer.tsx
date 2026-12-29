@@ -3,7 +3,7 @@ import { Camera, MapPin } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--line)] bg-[rgba(255,249,239,.38)]">
+    <footer className="hidden border-t border-[var(--line)] bg-[rgba(255,249,239,.38)] md:block">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <div className="flex items-center gap-3">
